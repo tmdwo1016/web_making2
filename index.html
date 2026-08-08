@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>머니로그 — 청년 맞춤 보험·대출 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gmarket+Sans:wght@700;900&family=IBM+Plex+Mono:wght@500;600;700&family=Pretendard-Regular:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F2E7;
+    --paper-deep:#EAE2CC;
+    --ink:#20283A;
+    --ink-soft:#4B566B;
+    --mint:#2E9E8B;
+    --mint-deep:#1D7A68;
+    --coral:#E2603D;
+    --gold:#D9A441;
+    --line:#D6CDB2;
+    --white:#FFFEFA;
+    --shadow: 0 14px 32px rgba(32,40,58,0.12);
+    --shadow-soft: 0 4px 14px rgba(32,40,58,0.08);
+    --font-display:'Gmarket Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+    --font-body:'Pretendard-Regular','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    font-family:var(--font-body);
+    background:var(--ink);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit; cursor:pointer;}
+
+  .app-shell{
+    max-width:460px; margin:0 auto;
+    height:100vh; height:100dvh;
+    background:var(--paper);
+    position:relative; overflow:hidden;
+    box-shadow:0 0 60px rgba(0,0,0,0.4);
+  }
+
+  .screen{
+    position:absolute; inset:0;
+    background:var(--paper);
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+    opacity:0; transform:translateX(28px) scale(.99);
+    transition:opacity .38s cubic-bezier(.22,.8,.3,1), transform .38s cubic-bezier(.22,.8,.3,1);
+    pointer-events:none; z-index:1;
+    padding-bottom:24px;
+  }
+  .screen.active{opacity:1; transform:translateX(0) scale(1); pointer-events:auto; z-index:2;}
+  .screen.exit{transform:translateX(-28px) scale(.99);}
+  .screen.with-nav{padding-bottom:86px;}
+
+  .topbar{
+    display:flex; align-items:center; gap:12px; padding:18px 20px 6px;
+    position:sticky; top:0; background:var(--paper); z-index:5;
+  }
+  .topbar .back{
+    width:34px; height:34px; border-radius:50%; background:var(--white);
+    border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font-size:17px; color:var(--ink); flex-shrink:0;
+  }
+  .topbar .back:hover{background:var(--paper-deep);}
+  .topbar h2{font-family:var(--font-display); font-size:17px; letter-spacing:-.2px;}
+  .step-label{font-size:10.5px; letter-spacing:1.5px; text-transform:uppercase; color:var(--mint-deep); font-weight:700; margin-left:auto;}
+  .pad{padding:0 20px;}
+
+  /* ===================== 인트로 ===================== */
+  #screen-intro{background:var(--ink); color:var(--paper);}
+  .intro-top{padding:56px 26px 0;}
+  .intro-eyebrow{font-size:11.5px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); font-weight:700; margin-bottom:16px;}
+  .intro-headline{font-family:var(--font-display); font-size:29px; line-height:1.36; letter-spacing:-.3px;}
+  .intro-headline em{font-style:normal; color:var(--mint);}
+  .intro-sub{margin-top:14px; font-size:13.5px; color:#B7BECD; line-height:1.6; max-width:300px;}
+
+  .passbook{
+    margin:30px 26px 0; background:var(--paper); border-radius:16px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.4);
+    position:relative; overflow:hidden;
+  }
+  .passbook::before{
+    content:''; position:absolute; top:0; left:0; right:0; height:8px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 12px);
+  }
+  .passbook-head{padding:20px 20px 12px; border-bottom:1px dashed var(--line);}
+  .passbook-head .bank{font-size:11px; color:var(--ink-soft); font-weight:700;}
+  .passbook-head .name{font-family:var(--font-display); font-size:16px; margin-top:4px;}
+  .passbook-rows{padding:8px 20px 18px;}
+  .prow{display:flex; justify-content:space-between; align-items:center; padding:9px 0; font-size:12.5px; border-bottom:1px dotted var(--line);}
+  .prow:last-child{border-bottom:none;}
+  .prow .label{color:var(--ink-soft);}
+  .prow .val{font-family:var(--font-mono); font-weight:700; color:var(--mint-deep);}
+  .stamp{
+    position:absolute; bottom:14px; right:16px;
+    width:56px; height:56px; border-radius:50%;
+    border:2.5px solid var(--coral); color:var(--coral);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-display); font-size:11px; transform:rotate(-14deg);
+    opacity:.85;
+  }
+
+  .intro-bottom{padding:30px 26px 40px;}
+  .btn-primary{
+    display:block; width:100%; text-align:center; border:none; border-radius:100px;
+    padding:16px 20px; font-weight:700; font-size:15.5px; cursor:pointer;
+    background:var(--mint); color:var(--white); box-shadow:0 10px 22px rgba(46,158,139,0.35);
+    transition:transform .15s ease;
+  }
+  .btn-primary:hover{transform:translateY(-2px);}
+  .btn-primary.dark{background:var(--ink); box-shadow:0 10px 22px rgba(32,40,58,0.28);}
+  .btn-primary:disabled{opacity:.4; cursor:default; transform:none;}
+  .btn-ghost{
+    display:block; width:100%; text-align:center; border-radius:100px; padding:14px 20px;
+    background:transparent; border:1px solid var(--line); color:var(--ink-soft); font-weight:600; font-size:13.5px;
+  }
+  .intro-hint{text-align:center; margin-top:12px; font-size:11.5px; color:#8A93A5;}
+  .disclaimer{
+    margin:0 26px 6px; padding:12px 14px; border-radius:12px; background:rgba(217,164,65,0.12);
+    border:1px solid rgba(217,164,65,0.35); font-size:11px; color:#E3C583; line-height:1.6;
+  }
+
+  /* ===================== 입력 화면 ===================== */
+  .field-block{padding:20px 20px 6px;}
+  .field-label{font-size:13px; font-weight:700; margin-bottom:10px; display:flex; justify-content:space-between;}
+  .field-label .cur{font-family:var(--font-mono); color:var(--mint-deep); font-weight:700;}
+  input[type="range"]{
+    width:100%; -webkit-appearance:none;  appearance:none;height:6px; border-radius:100px; background:var(--paper-deep); outline:none;
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:22px; height:22px; border-radius:50%; background:var(--mint);
+    box-shadow:0 4px 10px rgba(46,158,139,0.4); cursor:pointer; border:3px solid var(--white);
+  }
+  input[type="number"]{
+    width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--line);
+    font-size:15px; font-family:var(--font-mono); background:var(--white); color:var(--ink);
+  }
+  .chip-grid{display:flex; flex-wrap:wrap; gap:8px; padding:6px 0 4px;}
+  .chip{
+    padding:9px 14px; border-radius:100px; font-size:12.5px; font-weight:700;
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+  }
+  .chip.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  .gauge-wrap{display:flex; justify-content:center; padding:6px 0 4px;}
+  .gauge{position:relative; width:132px; height:132px;}
+  .gauge svg{transform:rotate(-90deg);}
+  .gauge-value{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .gauge-value .num{font-family:var(--font-mono); font-size:24px; font-weight:700; color:var(--ink);}
+  .gauge-value .lbl{font-size:10px; color:var(--ink-soft); margin-top:2px;}
+
+  .sticky-cta{position:sticky; bottom:0; padding:16px 20px 22px; background:linear-gradient(180deg, rgba(246,242,231,0) 0%, var(--paper) 42%); margin-top:14px;}
+
+  /* ===================== 하단 탭 ===================== */
+  .bottom-nav{
+    position:absolute; left:0; right:0; bottom:0; z-index:20;
+    display:flex; background:var(--white); border-top:1px solid var(--line);
+    padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+  .bottom-nav button{
+    flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:3px;
+    font-size:10.5px; color:var(--ink-soft); font-weight:700; padding:6px 0;
+  }
+  .bottom-nav button .ic{font-size:18px;}
+  .bottom-nav button.active{color:var(--mint-deep);}
+
+  /* ===================== 대시보드 ===================== */
+  .tab-row{display:flex; gap:8px; padding:14px 20px 4px;}
+  .tab-pill{
+    flex:1; text-align:center; padding:10px 8px; border-radius:100px; font-size:12.5px; font-weight:700;
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+  }
+  .tab-pill.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  .result-summary{margin:16px 20px 4px; font-size:12.5px; color:var(--ink-soft);}
+  .result-summary b{color:var(--mint-deep); font-family:var(--font-mono);}
+
+  .fin-card{
+    margin:12px 20px; background:var(--white); border-radius:16px; border:1px solid var(--line);
+    box-shadow:var(--shadow-soft); overflow:hidden; cursor:pointer;
+  }
+  .fin-card:hover{border-color:var(--mint);}
+  .fin-card-head{display:flex; align-items:center; gap:10px; padding:14px 16px 8px;}
+  .policy-badge{font-size:10px; font-weight:800; padding:3px 9px; border-radius:100px;}
+  .policy-badge.policy{background:rgba(46,158,139,0.14); color:var(--mint-deep);}
+  .policy-badge.private{background:rgba(217,164,65,0.16); color:#A8791F;}
+  .fin-card .provider{font-size:11px; color:var(--ink-soft); margin-left:auto;}
+  .fin-card .name{font-family:var(--font-display); font-size:14.5px; padding:0 16px; margin-top:2px;}
+  .fin-card .divider{border-top:1px dotted var(--line); margin:10px 16px 0;}
+  .fin-card .key-row{display:flex; justify-content:space-between; padding:10px 16px 14px; font-size:12px;}
+  .fin-card .key-row .k{color:var(--ink-soft);}
+  .fin-card .key-row .v{font-family:var(--font-mono); font-weight:700; color:var(--ink);}
+  .compare-check{
+    display:flex; align-items:center; gap:6px; padding:0 16px 14px; font-size:11.5px; color:var(--ink-soft);
+  }
+  .compare-check input{accent-color:var(--mint);}
+
+  /* ===================== 상세 화면 ===================== */
+  .detail-hero{padding:6px 20px 14px;}
+  .detail-hero .name{font-family:var(--font-display); font-size:21px; margin:10px 0 4px;}
+  .detail-hero .provider{font-size:12.5px; color:var(--ink-soft);}
+  .detail-sec{padding:18px 20px 4px;}
+  .detail-sec h4{font-size:12px; font-weight:800; letter-spacing:.4px; color:var(--mint-deep); text-transform:uppercase; margin-bottom:12px;}
+  .kv-table{background:var(--white); border:1px solid var(--line); border-radius:14px; overflow:hidden;}
+  .kv-row{display:flex; justify-content:space-between; padding:12px 16px; font-size:13px; border-bottom:1px solid var(--paper-deep);}
+  .kv-row:last-child{border-bottom:none;}
+  .kv-row .k{color:var(--ink-soft);}
+  .kv-row .v{font-family:var(--font-mono); font-weight:700;}
+  .check-list{display:flex; flex-direction:column; gap:10px;}
+  .check-item{display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:12px; background:var(--white); border:1px solid var(--line); font-size:12.5px;}
+  .check-item .mark{width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0; font-weight:700;}
+  .check-item.pass .mark{background:rgba(46,158,139,0.16); color:var(--mint-deep);}
+  .check-item.fail .mark{background:rgba(226,96,61,0.14); color:var(--coral);}
+
+  /* ===================== 비교함 ===================== */
+  .compare-table-wrap{overflow-x:auto; padding:14px 20px 4px;}
+  .compare-table{border-collapse:collapse; min-width:100%;}
+  .compare-table th, .compare-table td{
+    padding:12px 14px; font-size:12px; text-align:left; border-bottom:1px solid var(--paper-deep); white-space:nowrap;
+  }
+  .compare-table th{color:var(--ink-soft); font-weight:700; background:var(--paper-deep); position:sticky; top:0;}
+  .compare-table td.name-cell{font-family:var(--font-display); font-size:12.5px; background:var(--white);}
+  .compare-table td.val-cell{font-family:var(--font-mono); font-weight:700;}
+  .remove-x{color:var(--coral); font-size:11px; margin-left:8px; cursor:pointer;}
+
+  /* ===================== 시뮬레이터 ===================== */
+  .sim-result{
+    margin:18px 20px; padding:20px; border-radius:18px; background:var(--ink); color:var(--paper);
+    display:flex; justify-content:space-between; gap:14px;
+  }
+  .sim-result .box{flex:1;}
+  .sim-result .lbl{font-size:11px; color:#9AA3B5;}
+  .sim-result .num{font-family:var(--font-mono); font-size:22px; font-weight:700; margin-top:4px; color:var(--mint);}
+  .sim-result .num.rate{color:var(--gold);}
+  .sim-note{margin:0 20px; font-size:11px; color:var(--ink-soft); line-height:1.6;}
+
+  .empty-state{margin:20px; padding:40px 20px; text-align:center; color:var(--ink-soft); font-size:12.5px; border:1px dashed var(--line); border-radius:16px;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ 인트로 ============ -->
+  <section class="screen active" id="screen-intro">
+    <div class="intro-top">
+      <div class="intro-eyebrow">청년 맞춤 금융 비교</div>
+      <h1 class="intro-headline">복잡한 대출·보험,<br><em>내 조건</em>에 맞는 것만<br>골라드릴게요</h1>
+      <p class="intro-sub">나이·소득·신용점수를 입력하면 정책상품부터 시중상품까지 한 번에 비교해드려요.</p>
+    </div>
+
+    <div class="passbook">
+      <div class="passbook-head">
+        <div class="bank">MONEYLOG PASSBOOK</div>
+        <div class="name">나의 맞춤 금융 내역</div>
+      </div>
+      <div class="passbook-rows">
+        <div class="prow"><span class="label">청년전용 버팀목전세자금</span><span class="val">1.8%~</span></div>
+        <div class="prow"><span class="label">햇살론유스</span><span class="val">3.6%</span></div>
+        <div class="prow"><span class="label">청년 실손의료보험</span><span class="val">월 1.2만~</span></div>
+      </div>
+      <div class="stamp">추천<br>확인</div>
+    </div>
+
+    <div class="intro-bottom">
+      <button class="btn-primary" onclick="goToScreen('input')">내 조건 입력하기</button>
+      <div class="intro-hint">입력 정보는 저장되지 않고 화면에서만 계산돼요</div>
+    </div>
+
+    <div class="disclaimer">
+      ⓘ 본 서비스는 정보 제공 목적의 프로토타입이며 샘플 데이터를 사용합니다. 실제 금융상품 가입 전에는 반드시 각 금융회사·정책기관의 공시자료를 확인하세요.
+    </div>
+  </section>
+
+  <!-- ============ 입력 ============ -->
+  <section class="screen" id="screen-input">
+    <div class="topbar">
+      <div class="back" onclick="goToScreen('intro')">‹</div>
+      <h2>내 조건 입력</h2>
+      <span class="step-label">STEP 1</span>
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">나이 <span class="cur" id="ageOut">28세</span></div>
+      <input type="range" id="ageInput" min="19" max="45" value="28" oninput="onInputChange()">
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">월 소득 <span class="cur" id="incomeOut">250만원</span></div>
+      <input type="range" id="incomeInput" min="0" max="600" step="10" value="250" oninput="onInputChange()">
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">신용점수</div>
+      <div class="gauge-wrap">
+        <div class="gauge">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="56" fill="none" stroke="#EAE2CC" stroke-width="12"/>
+            <circle id="gaugeArc" cx="66" cy="66" r="56" fill="none" stroke="#2E9E8B" stroke-width="12"
+                    stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="176"/>
+          </svg>
+          <div class="gauge-value"><div class="num" id="creditOut">700</div><div class="lbl">신용점수</div></div>
+        </div>
+      </div>
+      <input type="range" id="creditInput" min="300" max="1000" step="10" value="700" oninput="onInputChange()">
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">자금 목적 (복수 선택 가능)</div>
+      <div class="chip-grid" id="purposeChips"></div>
+    </div>
+
+    <div class="sticky-cta">
+      <button class="btn-primary dark" onclick="goToDashboard()">맞춤 상품 보기</button>
+    </div>
+  </section>
+
+  <!-- ============ 대시보드 ============ -->
+  <section class="screen with-nav" id="screen-dashboard">
+    <div class="topbar">
+      <h2>맞춤 추천</h2>
+      <span class="step-label">STEP 2</span>
+    </div>
+
+    <div class="tab-row" id="typeTabs"></div>
+    <div class="result-summary" id="resultSummary"></div>
+    <div id="dashboardList"></div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchMainTab('dashboard')"><span class="ic">🏠</span>추천</button>
+      <button class="nav-btn" data-tab="compare" onclick="switchMainTab('compare')"><span class="ic">📊</span>비교함<span id="compareCount"></span></button>
+      <button class="nav-btn" data-tab="simulator" onclick="switchMainTab('simulator')"><span class="ic">🧮</span>시뮬레이터</button>
+    </div>
+  </section>
+
+  <!-- ============ 상세 ============ -->
+  <section class="screen" id="screen-detail">
+    <div class="topbar">
+      <div class="back" onclick="goToScreen('dashboard')">‹</div>
+      <h2>상품 상세</h2>
+    </div>
+    <div class="detail-hero">
+      <span class="policy-badge" id="detailBadge"></span>
+      <div class="name" id="detailName"></div>
+      <div class="provider" id="detailProvider"></div>
+    </div>
+
+    <div class="detail-sec">
+      <h4>핵심 조건</h4>
+      <div class="kv-table" id="detailKV"></div>
+    </div>
+
+    <div class="detail-sec">
+      <h4>신청자격 자가진단</h4>
+      <div class="check-list" id="detailCheck"></div>
+    </div>
+
+    <div class="detail-sec" style="padding-bottom:24px;">
+      <button class="btn-primary" id="detailCompareBtn">비교함에 담기</button>
+    </div>
+  </section>
+
+  <!-- ============ 비교함 ============ -->
+  <section class="screen with-nav" id="screen-compare">
+    <div class="topbar">
+      <h2>비교함</h2>
+      <span class="step-label">최대 3개</span>
+    </div>
+    <div id="compareContent"></div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn" data-tab="dashboard" onclick="switchMainTab('dashboard')"><span class="ic">🏠</span>추천</button>
+      <button class="nav-btn active" data-tab="compare" onclick="switchMainTab('compare')"><span class="ic">📊</span>비교함<span id="compareCount2"></span></button>
+      <button class="nav-btn" data-tab="simulator" onclick="switchMainTab('simulator')"><span class="ic">🧮</span>시뮬레이터</button>
+    </div>
+  </section>
+
+  <!-- ============ 시뮬레이터 ============ -->
+  <section class="screen with-nav" id="screen-simulator">
+    <div class="topbar">
+      <h2>조건 변화 시뮬레이터</h2>
+    </div>
+    <div class="pad" style="padding-top:6px; font-size:12px; color:var(--ink-soft); line-height:1.6;">
+      소득과 신용점수를 바꿔보면서 대출 한도·금리가 어떻게 달라지는지 확인해보세요. (청년 신용대출 상품 기준 예시)
+    </div>
+
+    <div class="field-block">
+      <div class="field-label">월 소득 <span class="cur" id="simIncomeOut">250만원</span></div>
+      <input type="range" id="simIncomeInput" min="0" max="600" step="10" value="250" oninput="renderSimulator()">
+    </div>
+    <div class="field-block">
+      <div class="field-label">신용점수 <span class="cur" id="simCreditOut">700</span></div>
+      <input type="range" id="simCreditInput" min="300" max="1000" step="10" value="700" oninput="renderSimulator()">
+    </div>
+
+    <div class="sim-result">
+      <div class="box"><div class="lbl">예상 대출 한도</div><div class="num" id="simLimit">-</div></div>
+      <div class="box"><div class="lbl">예상 적용 금리</div><div class="num rate" id="simRate">-</div></div>
+    </div>
+    <div class="sim-note">※ 실제 승인 여부·금리·한도는 각 금융회사의 심사 기준에 따라 달라지며, 위 수치는 이해를 돕기 위한 단순화된 모의 계산입니다.</div>
+  </section>
+
+</div>
+
+<script>
+/* =========================================================
+   데이터 — 지금은 샘플. 실제 서비스에서는 금융위원회·서민금융진흥원
+   청년 정책금융상품 정보, 금융감독원 금융상품 통합비교공시(보험다모아,
+   금융상품한눈에) API로 교체하는 지점입니다.
+   ========================================================= */
+
+const PURPOSES = ['전세자금','생활비','창업자금','실손보험','상해보험'];
+
+const LOANS = [
+  {id:'l1', type:'대출', policy:true, name:'청년전용 버팀목전세자금대출', provider:'주택도시기금', rate:'1.8% ~ 2.4%',
+   limit:'최대 2억원', repay:'만기일시상환', purpose:['전세자금'],
+   eligibility:{ageMax:34, incomeMax:5000, creditMin:0},
+   checks:['만 19~34세 무주택 세대주','부부합산 연소득 5,000만원 이하','임차보증금 3억원 이하 주택']},
+  {id:'l2', type:'대출', policy:true, name:'청년도약 신용대출', provider:'서민금융진흥원', rate:'3.5% ~ 4.5%',
+   limit:'최대 1,500만원', repay:'원리금균등분할', purpose:['생활비','창업자금'],
+   eligibility:{ageMax:34, incomeMax:6000, creditMin:600},
+   checks:['만 19~34세 청년','연소득 6,000만원 이하','신용평점 600점 이상']},
+  {id:'l3', type:'대출', policy:true, name:'햇살론유스', provider:'서민금융진흥원', rate:'3.6% (고정)',
+   limit:'최대 1,200만원', repay:'원리금균등분할', purpose:['생활비'],
+   eligibility:{ageMax:34, incomeMax:3500, creditMin:0},
+   checks:['만 19~34세 청년','연소득 3,500만원 이하','대학(원)생 또는 졸업 후 2년 이내']},
+  {id:'l4', type:'대출', policy:false, name:'K은행 청년 신용대출', provider:'K은행', rate:'4.8% ~ 7.2%',
+   limit:'최대 3,000만원', repay:'원리금균등분할', purpose:['생활비','창업자금'],
+   eligibility:{ageMax:39, incomeMax:99999, creditMin:650},
+   checks:['만 39세 이하 재직·소득증빙 가능자','신용평점 650점 이상','재직기간 6개월 이상']},
+  {id:'l5', type:'대출', policy:false, name:'N은행 사회초년생 전세대출', provider:'N은행', rate:'3.9% ~ 5.1%',
+   limit:'최대 2.5억원', repay:'만기일시상환', purpose:['전세자금'],
+   eligibility:{ageMax:39, incomeMax:99999, creditMin:600},
+   checks:['만 39세 이하','신용평점 600점 이상','임차보증금 5억원 이하 주택']}
+];
+
+const INSURANCES = [
+  {id:'i1', type:'보험', policy:false, name:'청년 실손의료보험', provider:'P손해보험', rate:'월 1.2만원~',
+   limit:'입원·통원 의료비 보장', repay:'1년 갱신형', purpose:['실손보험'],
+   eligibility:{ageMax:39, incomeMax:99999, creditMin:0},
+   checks:['만 15~39세 가입 가능','기존 실손보험 중복가입 확인 필요','건강고지 사항 해당 없음']},
+  {id:'i2', type:'보험', policy:false, name:'청년 상해보험', provider:'D화재', rate:'월 0.9만원~',
+   limit:'골절·상해수술비 보장', repay:'3년 갱신형', purpose:['상해보험'],
+   eligibility:{ageMax:34, incomeMax:99999, creditMin:0},
+   checks:['만 19~34세 가입 가능','직업 위험등급 3급 이하','최근 6개월 내 입원이력 없음']},
+  {id:'i3', type:'보험', policy:true, name:'청년 마음건강 지원사업', provider:'지자체 정책사업', rate:'본인부담 0원',
+   limit:'심리상담 10회 지원', repay:'연 1회 신청', purpose:['생활비'],
+   eligibility:{ageMax:34, incomeMax:99999, creditMin:0},
+   checks:['만 19~34세 청년','거주지 관할 지자체 사업 대상 여부 확인','중복 지원사업 미이용자']},
+  {id:'i4', type:'보험', policy:false, name:'G생명 청년 저축형 보험', provider:'G생명', rate:'월 5만원~',
+   limit:'만기환급금 + 사망보장', repay:'만기형(해당없음)', purpose:['생활비'],
+   eligibility:{ageMax:39, incomeMax:99999, creditMin:0},
+   checks:['만 39세 이하','최소 5년 이상 유지 권장','중도해지 시 원금손실 가능']},
+  {id:'i5', type:'보험', policy:true, name:'청년 취업역량 상해공제', provider:'근로복지공단', rate:'월 3천원',
+   limit:'훈련 중 상해 보장', repay:'훈련기간 한정', purpose:['상해보험','창업자금'],
+   eligibility:{ageMax:34, incomeMax:99999, creditMin:0},
+   checks:['국비지원 직업훈련 참여자','만 19~34세','훈련기관 등록 확인 필요']}
+];
+
+const PRODUCTS = [...LOANS, ...INSURANCES];
+
+/* =========================================================
+   상태
+   ========================================================= */
+let userProfile = {age:28, income:250, credit:700, purposes:[]};
+let currentTypeTab = '전체';
+let compareBin = [];
+let currentMainTab = 'dashboard';
+
+/* =========================================================
+   화면 전환
+   ========================================================= */
+function goToScreen(name){
+  const current = document.querySelector('.screen.active');
+  const next = document.getElementById('screen-' + name);
+  if(current === next) return;
+  if(current){ current.classList.add('exit'); current.classList.remove('active'); }
+  next.scrollTop = 0;
+  next.classList.remove('exit');
+  void next.offsetWidth;
+  next.classList.add('active');
+  if(current){ setTimeout(() => current.classList.remove('exit'), 400); }
+}
+
+/* =========================================================
+   입력 화면
+   ========================================================= */
+function renderPurposeChips(){
+  const wrap = document.getElementById('purposeChips');
+  wrap.innerHTML = '';
+  PURPOSES.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (userProfile.purposes.includes(p) ? ' active' : '');
+    chip.textContent = p;
+    chip.onclick = () => {
+      if(userProfile.purposes.includes(p)) userProfile.purposes = userProfile.purposes.filter(x=>x!==p);
+      else userProfile.purposes.push(p);
+      renderPurposeChips();
+    };
+    wrap.appendChild(chip);
+  });
+}
+renderPurposeChips();
+
+function onInputChange(){
+  const age = document.getElementById('ageInput').value;
+  const income = document.getElementById('incomeInput').value;
+  const credit = document.getElementById('creditInput').value;
+  document.getElementById('ageOut').textContent = age + '세';
+  document.getElementById('incomeOut').textContent = income + '만원';
+  document.getElementById('creditOut').textContent = credit;
+  userProfile.age = +age; userProfile.income = +income; userProfile.credit = +credit;
+
+  const pct = (credit - 300) / (1000 - 300);
+  const dash = 352 - pct * 352;
+  document.getElementById('gaugeArc').style.strokeDashoffset = dash;
+}
+onInputChange();
+
+function goToDashboard(){
+  goToScreen('dashboard');
+  switchMainTab('dashboard');
+}
+
+/* =========================================================
+   추천 로직
+   ========================================================= */
+function matchesProfile(p){
+  const e = p.eligibility;
+  const ageOk = userProfile.age <= e.ageMax;
+  const incomeOk = userProfile.income*12 <= e.incomeMax || e.incomeMax >= 99999;
+  const creditOk = userProfile.credit >= e.creditMin;
+  const purposeOk = userProfile.purposes.length === 0 || p.purpose.some(pp => userProfile.purposes.includes(pp));
+  return {ok: ageOk && incomeOk && creditOk && purposeOk, ageOk, incomeOk, creditOk};
+}
+
+function getRecommended(){
+  let list = PRODUCTS.filter(p => currentTypeTab === '전체' || p.type === currentTypeTab);
+  list = list.map(p => ({...p, match: matchesProfile(p)}));
+  list.sort((a,b) => {
+    if(a.match.ok !== b.match.ok) return a.match.ok ? -1 : 1;
+    if(a.policy !== b.policy) return a.policy ? -1 : 1;
+    return 0;
+  });
+  return list;
+}
+
+function renderTypeTabs(){
+  const wrap = document.getElementById('typeTabs');
+  wrap.innerHTML = '';
+  ['전체','대출','보험'].forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'tab-pill' + (t===currentTypeTab ? ' active' : '');
+    el.textContent = t;
+    el.onclick = () => { currentTypeTab = t; renderDashboard(); };
+    wrap.appendChild(el);
+  });
+}
+
+function renderDashboard(){
+  renderTypeTabs();
+  const list = getRecommended();
+  const okCount = list.filter(p => p.match.ok).length;
+  document.getElementById('resultSummary').innerHTML =
+    `조건에 맞는 상품 <b>${okCount}건</b> · 전체 ${list.length}건 중`;
+
+  const wrap = document.getElementById('dashboardList');
+  wrap.innerHTML = '';
+  if(list.length === 0){
+    wrap.innerHTML = '<div class="empty-state">해당 조건의 상품이 아직 없어요.</div>';
+    return;
+  }
+  list.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'fin-card';
+    card.innerHTML = `
+      <div class="fin-card-head">
+        <span class="policy-badge ${p.policy?'policy':'private'}">${p.policy?'정책상품':'민간상품'}</span>
+        <span class="provider">${p.provider}</span>
+      </div>
+      <div class="name">${p.name}</div>
+      <div class="divider"></div>
+      <div class="key-row"><span class="k">${p.type==='대출' ? '금리' : '월 보험료'}</span><span class="v">${p.rate}</span></div>
+      <div class="key-row" style="padding-top:0;"><span class="k">${p.type==='대출' ? '한도' : '보장 내용'}</span><span class="v">${p.limit}</span></div>
+      <label class="compare-check" onclick="event.stopPropagation()">
+        <input type="checkbox" ${compareBin.includes(p.id)?'checked':''} onchange="toggleCompare('${p.id}', this.checked)"> 비교함에 담기
+      </label>`;
+    card.querySelector('.fin-card-head').parentElement.onclick = (e) => {
+      if(e.target.tagName === 'INPUT') return;
+      openDetail(p.id);
+    };
+    wrap.appendChild(card);
+  });
+}
+
+/* =========================================================
+   상세 화면
+   ========================================================= */
+function openDetail(id){
+  const p = PRODUCTS.find(x => x.id === id);
+  if(!p) return;
+  document.getElementById('detailBadge').className = 'policy-badge ' + (p.policy?'policy':'private');
+  document.getElementById('detailBadge').textContent = p.policy ? '정책상품' : '민간상품';
+  document.getElementById('detailName').textContent = p.name;
+  document.getElementById('detailProvider').textContent = p.provider;
+
+  const kv = document.getElementById('detailKV');
+  kv.innerHTML = `
+    <div class="kv-row"><span class="k">${p.type==='대출'?'금리':'월 보험료'}</span><span class="v">${p.rate}</span></div>
+    <div class="kv-row"><span class="k">${p.type==='대출'?'한도':'보장 내용'}</span><span class="v">${p.limit}</span></div>
+    <div class="kv-row"><span class="k">${p.type==='대출'?'상환 방식':'갱신 조건'}</span><span class="v">${p.repay}</span></div>
+    <div class="kv-row"><span class="k">자금 목적</span><span class="v">${p.purpose.join(', ')}</span></div>`;
+
+  const match = matchesProfile(p);
+  const checkWrap = document.getElementById('detailCheck');
+  const checkStates = [match.ageOk, match.incomeOk, match.creditOk];
+  checkWrap.innerHTML = '';
+  p.checks.forEach((c, i) => {
+    const passish = i < checkStates.length ? checkStates[i] : true;
+    const item = document.createElement('div');
+    item.className = 'check-item ' + (passish ? 'pass' : 'fail');
+    item.innerHTML = `<span class="mark">${passish?'✓':'!'}</span><span>${c}</span>`;
+    checkWrap.appendChild(item);
+  });
+
+  document.getElementById('detailCompareBtn').onclick = () => {
+    if(!compareBin.includes(p.id) && compareBin.length < 3) compareBin.push(p.id);
+    updateCompareBadge();
+    goToScreen('compare');
+    switchMainTab('compare');
+  };
+
+  goToScreen('detail');
+}
+
+/* =========================================================
+   비교함
+   ========================================================= */
+function toggleCompare(id, checked){
+  if(checked){
+    if(compareBin.length >= 3){ alert('비교함은 최대 3개까지 담을 수 있어요.'); renderDashboard(); return; }
+    compareBin.push(id);
+  } else {
+    compareBin = compareBin.filter(x => x !== id);
+  }
+  updateCompareBadge();
+}
+
+function updateCompareBadge(){
+  const n = compareBin.length;
+  const txt = n > 0 ? ` (${n})` : '';
+  document.getElementById('compareCount').textContent = txt;
+  document.getElementById('compareCount2').textContent = txt;
+}
+
+function renderCompare(){
+  const wrap = document.getElementById('compareContent');
+  const items = compareBin.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+
+  if(items.length === 0){
+    wrap.innerHTML = '<div class="empty-state">아직 비교함에 담은 상품이 없어요.<br>추천 목록에서 "비교함에 담기"를 눌러보세요.</div>';
+    return;
+  }
+
+  const rows = [
+    {k:'구분', get:p => p.policy?'정책상품':'민간상품'},
+    {k:'제공기관', get:p => p.provider},
+    {k: '금리 / 보험료', get:p => p.rate},
+    {k:'한도 / 보장', get:p => p.limit},
+    {k:'상환 / 갱신', get:p => p.repay},
+    {k:'자금 목적', get:p => p.purpose.join(', ')}
+  ];
+
+  let html = '<div class="compare-table-wrap"><table class="compare-table"><thead><tr><th>항목</th>';
+  items.forEach(p => { html += `<th class="name-cell">${p.name}<span class="remove-x" onclick="removeCompare('${p.id}')">✕</span></th>`; });
+  html += '</tr></thead><tbody>';
+  rows.forEach(r => {
+    html += `<tr><td>${r.k}</td>`;
+    items.forEach(p => { html += `<td class="val-cell">${r.get(p)}</td>`; });
+    html += '</tr>';
+  });
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function removeCompare(id){
+  compareBin = compareBin.filter(x => x !== id);
+  updateCompareBadge();
+  renderCompare();
+}
+
+/* =========================================================
+   시뮬레이터
+   ========================================================= */
+function renderSimulator(){
+  const income = +document.getElementById('simIncomeInput').value;
+  const credit = +document.getElementById('simCreditInput').value;
+  document.getElementById('simIncomeOut').textContent = income + '만원';
+  document.getElementById('simCreditOut').textContent = credit;
+
+  const rate = Math.max(2.5, Math.min(8.5, 6.5 - (credit-500)/100*0.4 - income/1000*0.5));
+  const limit = Math.max(300, Math.min(5000, Math.round(income*12*0.3 + (credit-500)*2)));
+
+  document.getElementById('simRate').textContent = rate.toFixed(1) + '%';
+  document.getElementById('simLimit').textContent = limit.toLocaleString() + '만원';
+}
+
+/* =========================================================
+   메인 탭 전환 (대시보드 / 비교함 / 시뮬레이터)
+   ========================================================= */
+function switchMainTab(tab){
+  currentMainTab = tab;
+  goToScreen(tab);
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    document.querySelectorAll(`.nav-btn[data-tab="${tab}"]`).forEach(x => x.classList.add('active'));
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  if(tab === 'dashboard') renderDashboard();
+  if(tab === 'compare') renderCompare();
+  if(tab === 'simulator') renderSimulator();
+}
+
+/* =========================================================
+   초기화
+   ========================================================= */
+renderSimulator();
+</script>
+</body>
+</html>
